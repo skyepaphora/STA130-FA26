@@ -1,0 +1,380 @@
+---
+title: "STA130 - Problem Set J (Fall 2026)"
+author: "YOUR NAME"
+format: pdf
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
+library(broom)
+library(yardstick)
+library(openintro)
+library(palmerpenguins)
+```
+
+# Problem Set Objectives
+
+The weekly problem sets are designed to do the following:
+
+-   Provide structured practice with immediate feedback, allowing students to identify and correct misconceptions early
+-   Build practical data analysis skills through hands-on experience with R, reinforcing statistical concepts through active application
+-   Develop reproducible workflow habits, namely through the use of Quarto to combine code, output, and text.
+
+# Instructions
+
+## How do I check my work
+
+You will access the Problem Set and do your work on JupyterHub (link on Quercus)
+
+When you click `Render` to create a pdf of your solutions, you may get a popup that says "Popup Blocked - We attempted to open an external browser window...". If you get this message, click `Cancel` and then you will be able to open your .pdf file by selecting it in the bottom right window (in the same folder as your .qmd file).
+
+Once you are done with a question and want to check if it is correct, you will need to download your .qmd and .pdf files and upload them to MarkUs to run the tests.
+
+Usually when you do an assignment, you don't find out whether your answers are correct until *after* the deadline, when you get your grade back. However, using MarkUs, you can submit your work before the deadline and run tests to check your solutions!
+
+*Note:* Some parts of some questions may not be covered by tests in MarkUs, but you're still responsible for reviewing the posted solutions and make sure you understand them.
+
+**To download your files from JupyterHub, go to the bottom right window and do the following:**
+
+-   Select the files you want to download (likely .qmd and .pdf)
+-   Click on More $\Rightarrow$ Export
+
+**To upload your work to MarkUs to run the tests:**
+
+-   Go to MarkUs: <https://markus.teach.cs.toronto.edu/markus/courses>
+-   Open the current assignment and upload your file(s) (note that by default, the files you download from JupyterHub will likely be in your `Downloads` folder)
+-   Run the tests
+
+## What to do if a test fails on MarkUs
+
+-   Take a deep breath! Your work won't really be graded until the deadline, so start early to make sure you have lots of time to resolve issues before the deadline.
+-   Read the message to get hints about what the problem is. For example "variable X not present" means that you may have a typo in your variable name.
+-   Search on Piazza to see if other classmates have encountered a similar error (and if not, consider posting a screenshot of the error message)
+-   Come to TA or instructor office hours with your issue
+
+## How do I submit my Problem Set?
+
+You will submit your solutions (.qmd and .pdf) on MarkUs at the link above. You can submit as many times as you like but only your latest submission will be counted.
+
+\newpage
+
+# Problemset
+
+## Why were scientists studying penguins?
+
+The Palmer Penguins data come from ecological research near Palmer Station in Antarctica. Researchers were interested in how penguins live, feed, and respond to their environment.
+
+In particular, Gorman, Williams, and Fraser (2014) investigated **differences between male and female penguins** across three species: Adélie, Chinstrap, and Gentoo. They asked whether males and females differed in body size and feeding habits, and whether environmental conditions might help explain these differences.
+
+Researchers collected data during the 2007–2009 breeding seasons on islands in the Palmer Archipelago. Their measurements included body mass, bill dimensions, and flipper length.
+
+## Meet the data
+
+The `palmerpenguins` R package provides a teaching-friendly subset of the original research data. It includes species, island, sex, and physical measurements.
+
+```{r}
+
+glimpse(penguins)
+```
+
+## Question 1
+
+Our goal is to build a model that predicts whether a penguin is male or female based on its physical characteristics and other information. 
+
+Before exploring the data or fitting our model, we will divide our observations into a training set and a test set.
+
+We will assume that whether a penguin's sex is missing is unrelated to any of the variables in our dataset. Under this assumption, removing observations with missing values for sex will not introduce bias into our analysis.
+
+```{r}
+## DO NOT DELETE
+penguins <- penguins |> 
+  filter(!is.na(sex)) # remove observations with missing sex 
+```
+
+### (a) Splitting the data. Suppose we randomly select 80% of the penguins in our dataset for the training set and reserve the remaining 20% for the test set. Answer the following questions.
+
+```{r}
+#i How many rows does your training set have? Round down to the nearest integer.
+
+ai_answer <- NULL
+ai_answer
+
+#ii Why do we randomly assign observations to the training and test sets rather than simply selecting the first 80% of rows?
+
+# A: To ensure that both datasets contain exactly the same proportion of male and female penguins.
+# B: To reduce the risk that the training and test sets differ systematically because of the original ordering of the data.
+# C: To ensure that the model performs better on the training set.
+# D: To remove the need to check for missing values.
+# E: To ensure that the training dataset has mostly males and the testing dataset has mostly females. 
+
+aii_answer <- NULL
+aii_answer
+
+#iii We want to explore whether flipper length is associated with a penguin's sex before deciding whether to include it in our model. Which dataset should we use?
+
+# A: The training set only.
+# B: The test set only.
+# C: The original penguins dataset (Both datasets combined).
+# D: Neither dataset.
+
+aiii_answer <- NULL
+aiii_answer
+
+
+
+```
+
+### (b) Randomly split the data into a training set (80%) and a test set (20%) using the slice_sample() function. Do not change the random seed. Save your training set as `Q1b_train_d` and your test set as `Q1b_test_d`.
+
+```{r}
+set.seed(130)
+
+Q1b_train_d <- NULL
+
+Q1b_test_d <- NULL
+
+```
+
+### (c) What proportion of penguins are female in each of your training and test sets? Save your answers in the objects below, rounding to two decimal places using round(x, 2).
+
+```{r}
+
+Q1c_train_female_prop <- NULL
+
+Q1c_train_female_prop
+
+Q1c_test_female_prop <- NULL
+
+Q1c_test_female_prop
+
+```
+
+## Question 2
+
+### (a) We will begin by exploring relationships in the dataset. Using the training data, create a boxplot with species on the x-axis and body mass on the y-axis, with the fill colour indicating sex. Save your plot as `Q2a_boxplot`.
+
+```{r}
+Q2a_boxplot <- NULL
+
+Q2a_boxplot
+```
+
+### (b) Based on your boxplots, which of the following best explains why we might want to include both body mass and species as explanatory variables in a model predicting a penguin's sex?
+
+A. Body mass differs between males and females, but species does not appear to be relevant because both sexes are found in all three species.
+
+B. Male penguins tend to be heavier than female penguins, and typical body masses differ across species. Including both variables may help us predict sex.
+
+C. Since Gentoo penguins tend to be heavier than the other species, species alone should be sufficient to predict sex.
+
+D. Since male penguins tend to be heavier than female penguins across all three species, including species would not provide any additional information.
+
+```{r}
+Q2b <- NULL
+
+Q2b
+```
+
+### (c) We will consider three candidate logistic regression models for predicting a penguin's sex. Using the training data, fit the following models:
+
+-   Model A: Include body mass (body_mass_g) and species (species) as additive explanatory variables.
+-   Model B: Include all available explanatory variables in the dataset.
+-   Model C: Include species and all four body measurements (body_mass_g, flipper_length_mm, bill_depth_mm, and bill_length_mm) as additive explanatory variables.
+
+Save your fitted models as Q2c_modela, Q2c_modelb, and Q2c_modelc, respectively.
+
+```{r}
+Q2c_modela <- NULL
+
+Q2c_modelb <- NULL
+
+Q2c_modelc <- NULL
+```
+
+### (d) Use glance() to compare the AIC and BIC of your three candidate models. Which model would you select based on AIC? Does BIC select the same model?
+
+```{r}
+# Use the space below to compare the models using glance()
+
+
+# Identify the model with the lowest AIC and the lowest BIC.
+# Enter "A", "B", or "C" for each.
+
+Q2d_model_aic <- NULL
+Q2d_model_bic <- NULL
+
+
+
+```
+
+### (e) Using the model selected by AIC, calculate its classification accuracy on the training set using a probability threshold of 0.5 using `get_confusion_matrix_logistic`. Compare this accuracy to a baseline model that always predicts the most common sex in the training set. Does your selected model perform better than the baseline?
+
+```{r}
+# DO NOT MODIFY THIS CODE CHUNK!!!
+# Function to get confusion matrix for any threshold
+get_confusion_matrix_logistic <- function(model, threshold, newdata, positive_class = NULL) {
+  
+  # Get the response variable name from the model
+  response_var <- as.character(formula(model)[[2]])
+  
+  # Get predictions
+  predictions <- augment(model, type.predict = "response", newdata = newdata)
+  
+  # Get unique values of the actual response
+  actual_values <- sort(unique(newdata[[response_var]]), decreasing = TRUE)
+  
+  # If positive_class not specified, use the higher value as positive
+  if (is.null(positive_class)) {
+    positive_class <- actual_values[1]
+  }
+  
+  # Determine negative class
+  negative_class <- setdiff(actual_values, positive_class)
+  
+  # Create predicted class based on threshold
+  predictions <- predictions |>
+    mutate(
+      predicted_class = ifelse(.fitted >= threshold, positive_class, negative_class),
+      actual_class = newdata[[response_var]]  # Add actual values to predictions df
+    )
+  
+  # Create confusion matrix with specified order
+  confusion_matrix <- with(predictions, 
+                          table(Predicted = factor(predicted_class, levels = c(positive_class, negative_class)),
+                                Actual = factor(actual_class, levels = c(positive_class, negative_class))))
+  
+  return(confusion_matrix)
+}
+
+```
+
+```{r}
+# Note In R, when you fit a logistic regression using glm(..., family = "binomial") with a two-level factor outcome, the second factor level is treated as the positive class (success = 1).
+
+# Check which sex is treated as the positive class
+levels(Q1b_train_d$sex)
+
+# Obtain the confusion matrix for your selected model
+
+
+# Save the training accuracy of your selected model
+Q2e_accuracy_model <- NULL
+
+# Save the baseline accuracy
+Q2e_accuracy_baseline <- NULL
+
+```
+### (f) Which of the following statements are correct based on the fitted logistic regression model? Select all that apply. Assume all other explanatory variables are held constant.
+
+A. Penguins with higher body mass have a lower predicted probability of being male.
+
+B. Penguins with longer bills have a higher predicted probability of being male.
+
+C. Gentoo penguins have a higher predicted probability of being male than Adélie penguins with the same physical measurements.
+
+D. Penguins with longer flippers have a lower predicted probability of being male.
+
+E. Penguins with greater bill depth have a higher predicted probability of being male, holding all other explanatory variables constant.
+
+
+
+```{r}
+# Save all correct answers as a character vector.
+# For example: c("A", "B")
+
+Q2f_answer <- NULL
+
+```
+
+### (g) Using your selected model from part (d), calculate its classification accuracy on the test set using a probability threshold of 0.5. Round your answer to two decimal places. How does the test accuracy compare to the training accuracy from part (e)?
+
+```{r}
+# Obtain the confusion matrix for your selected model
+
+
+Q2g_accuracy_test <- NULL
+```
+
+### (h) Based on the training and test accuracies, which conclusion is most appropriate?
+
+A. The model is overfitting because its test accuracy is lower than its training accuracy.
+
+B. The model should be refitted using the test data because its accuracy decreased.
+
+C. The model appears to generalize reasonably well to new observations, although its predictive accuracy is somewhat lower on the test set.
+
+D. The model will correctly classify 87% of all future penguins.
+
+E. Since the model performs worse on the test set, we should increase the number of explanatory variables to improve its predictive accuracy.
+
+```{r}
+Q2h_answer <- NULL
+```
+
+## Question 3
+
+In Questions 2, you fitted regression models using one observed dataset. In this question, we will think about what might happen if we could **repeat a data collection process many times**.
+
+Suppose researchers are studying how the amount of fertilizer applied to a plant is related to its final height. Imagine that plants are grown under similar conditions, but there is still natural plant-to-plant variability.
+
+Assume the true population model is
+
+$$
+\text{Height}_i = 20 + 3\text{Fertilizer}_i + \epsilon_i,
+\qquad
+\epsilon_i \sim \text{Normal}(0,\sigma^2),
+$$
+
+where `Height` is measured in centimetres and `Fertilizer` is measured in grams.
+
+Under this model, plants receiving the same amount of fertilizer will not necessarily have exactly the same height because of the random error term $\epsilon_i$.
+
+### (a) Hypothesize two causes of these random variations in plant growth?
+
+
+### (b) Suppose we conduct an experiment on 50 plants and fit a least squares regression line to the resulting data. Do you think the estimated intercept and slope will be **exactly** 20 and 3, respectively? Save your answer (`"Yes"` or `"No"`) in the R object `Q3b_Yes_or_No`, and explain your reasoning in a few sentences.
+
+```{r}
+Q3b_Yes_or_No <- NULL
+
+```
+
+
+### (c) Now imagine repeating the entire experiment **1000 times**, each time using a new group of 50 plants. For each experiment, we fit a regression model and record the estimated fertilizer slope, $\hat{\beta}_1$. We would therefore obtain 1000 different values of $\hat{\beta}_1$. The distribution of these 1000 estimated slopes approximates the **sampling distribution of** $\hat{\beta}_1$. Around what value would you expect this sampling distribution to be centred? Save your numerical answer in the R object `Q3c_expected_mean`, and explain your reasoning in a few sentences.
+
+```{r}
+Q3c_expected_mean <- NULL
+
+```
+
+
+### (d)
+
+The estimated slope will vary somewhat from experiment to experiment.
+
+How would you expect the **spread of the sampling distribution of** $\hat{\beta}_1$ to change in each of the following situations?
+
+i.  Each experiment uses **200 plants instead of 50**.
+
+ii. Each experiment uses **20 plants instead of 50**.
+
+Save your answers in the R objects `Q3d_i_spread` and `Q3d_ii_spread`. For each answer, select one of the following:
+
+-   `"the variability would increase"`
+-   `"the variability would decrease"`
+-   `"the variability would stay about the same"`
+
+Explain your reasoning in a few sentences.
+
+```{r}
+Q3d_i_spread <- NULL
+
+Q3d_ii_spread <- NULL
+```
+
+
+\newpage
+
+
+
