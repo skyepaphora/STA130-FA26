@@ -39,8 +39,9 @@ coinflips |>
   labs(x = paste("Proportion of heads, in ", 10, " flips of a fair coin", sep="")) +
   xlim(0,1) +
   geom_point(aes(x=observed_proportion_red, y=0), color="blue", shape=4, size=4, stroke=2)
+```
 
-
+```{r}
 ## Visualizing "as extreme or more extreme"
 # For each proportion of heads we got, figure out if it's closer to the null value (0.5)
 # than our observed value was to the null value.
@@ -71,6 +72,19 @@ coinflips |> filter(is_extreme == TRUE) |>
 ## Example simulating coin flips
 
 ```{r}
+coins <- c("heads","tails")
+
+set.seed(2)
+
+flips <- sample(coins,
+                size = 50,
+                prob = c(0.5,0.5),
+                replace=TRUE)
+```
+
+```{r}
+
+set.seed(2)
 num_trials <- 1000 # Number of simulated values (aka number of students flipping 10 coins each)
 n <- 10 # Sample size
 simulated_proportion_heads <- rep(NA, times=num_trials)
@@ -83,20 +97,192 @@ for(i in 1:num_trials){
   simulated_proportion_heads[i] <- sum(one_sample == "Heads") / n
 }
 
-coin_flips <- tibble(prop_heads = simulated_proportion_heads)
-coin_flips %>% ggplot(aes(x = prop_heads)) +
-  geom_histogram(bins=10, color="black", fill="gray") +
-  labs(x = "Proportion of Heads in 10 flips of a fair coin")
+
+sim <- tibble(
+  p_sim = simulated_proportion_heads)
+
+p0 <- 0.5
+
+base_plot <- ggplot(sim, aes(x = p_sim)) +
+  geom_bar(width = 0.085, fill = "grey80", colour = "grey40") +
+  geom_vline(xintercept = p0, linetype = "dashed") +
+  scale_x_continuous(
+    breaks = seq(0, 1, 0.1),
+    limits = c(-0.05, 1.05)
+  ) +
+  labs(
+    x = "Simulated proportion of reds",
+    y = "Number of simulations",
+    title = "Sampling distribution under the null hypothesis"
+  ) +
+  theme_classic(base_size = 16)
+```
+
+
+## Where does our observed statistic fall?
+
+```{r}
+#| echo: false
+#| fig-width: 9
+#| fig-height: 4
+
+p_hat <- 0.8
+
+base_plot +
+  geom_vline(
+    xintercept = p_hat,
+    colour = "#0072B2",
+    linewidth = 1.2
+  ) +
+  annotate(
+    "text", x = p_hat + 0.02, y = Inf,
+    label = "Observed statistic",
+    colour = "#0072B2",
+    hjust = 0, vjust = 1.5,
+    size = 4
+  )
+```
+## Which simulated statistics are at least as extreme?
+
+```{r}
+#| echo: false
+#| fig-width: 9
+#| fig-height: 4
+
+sim <- sim |> 
+  mutate(extreme = abs(p_sim - 0.5) >= abs(p_hat - 0.5) - 1e-10)
+
+base_plot +
+  geom_bar(
+    data = filter(sim, extreme),
+    width = 0.085,
+    fill = "#0072B2",
+    colour = "#0072B2"
+  ) +
+  geom_vline(
+    xintercept = p_hat,
+    colour = "#0072B2",
+    linewidth = 1.2
+  ) +
+  geom_vline(
+    xintercept = 2 * p0 - p_hat,
+    colour = "#0072B2",
+    linewidth = 0.8,
+    linetype = "dotted"
+  ) +
+  labs(
+    subtitle = "Blue bars: simulated statistics at least as extreme as observed"
+  )
+```
+
+## Calculating the p-value
+
+
+
+```{r}
+#| echo: false
+
+sum(sim$extreme) / num_trials
+```
+
+
+## General plot 
+
+```{r}
+#| echo: false
+#| fig-width: 9
+#| fig-height: 4
+
+library(tidyverse)
+
+null_value <- 0
+observed <- 1.5
+distance <- abs(observed - null_value)
+
+sampling_dist <- tibble(
+  x = seq(-4, 4, by = 0.01),
+  density = dnorm(x)
+)
+
+ggplot(sampling_dist, aes(x = x, y = density)) +
+  geom_area(
+    data = filter(sampling_dist, x <= null_value - distance),
+    fill = "#0072B2", alpha = 0.65
+  ) +
+  geom_area(
+    data = filter(sampling_dist, x >= null_value + distance),
+    fill = "#0072B2", alpha = 0.65
+  ) +
+  geom_line(linewidth = 1) +
+  geom_segment(
+    aes(x = null_value, xend = null_value,
+        y = 0, yend = dnorm(null_value)),
+    linetype = "dashed"
+  ) +
+  geom_segment(
+    aes(x = observed, xend = observed,
+        y = 0, yend = dnorm(observed)),
+    colour = "#0072B2", linewidth = 1
+  ) +
+  annotate(
+    "text", x = -2.8, y = 0.20,
+    label = "At least as extreme",
+    colour = "#0072B2", size = 4.5
+  ) +
+  annotate(
+    "text", x = 2.8, y = 0.20,
+    label = "At least as extreme",
+    colour = "#0072B2", size = 4.5
+  ) +
+  annotate(
+    "segment",
+    x = c(-2.8, 2.8), xend = c(-2, 2),
+    y = 0.17, yend = 0.035,
+    colour = "#0072B2",
+    arrow = arrow(length = unit(0.15, "cm"))
+  ) +
+  scale_x_continuous(
+    breaks = c(null_value, observed),
+    labels = c("Null value", "Observed statistic")
+  ) +
+  scale_y_continuous(
+    breaks = NULL,
+    expand = expansion(mult = c(0, 0.05))
+  ) +
+  labs(
+    title = "Sampling distribution under the null hypothesis",
+    x = "Test statistic",
+    y = NULL
+  ) +
+  theme_classic(base_size = 16) +
+  theme(
+    axis.line.y = element_blank(),
+    axis.ticks = element_blank(),
+    axis.title.x = element_text(margin = margin(t = 15)),
+    plot.title = element_text(hjust = 0.5)
+  )
 ```
 
 ```{r}
-coins <- c("heads","tails")
 
-set.seed(2)
+sim <- tibble(
+  p_sim = simulated_proportion_heads)
 
-flips <- sample(coins,
-                size = 50,
-                prob = c(0.5,0.5),
-                replace=TRUE)
+sim <- sim |> 
+  mutate(extreme2 = abs(p_sim - p0) >= abs(p_hat - p0)- 1e-10) 
+
+sum(sim$extreme)/num_trials
+
+# Mathematically, both proportions are equally far from 0.5:
+# \[
+# |0.7-0.5|=|0.3-0.5|=0.2
+# \]
+# 
+# However, a computer might calculate one distance as 0.20000000000000001 and the other as 0.19999999999999996.
+# 
+# Even though these distances are mathematically equal, the computer may treat one as smaller than the other!
+# 
+# By subtracting a very small number (1e-10) from the observed distance, we ensure that these practically identical distances are treated as equally extreme.
 ```
+
 
