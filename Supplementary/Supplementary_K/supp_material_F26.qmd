@@ -88,3 +88,15 @@ coin_flips %>% ggplot(aes(x = prop_heads)) +
   geom_histogram(bins=10, color="black", fill="gray") +
   labs(x = "Proportion of Heads in 10 flips of a fair coin")
 ```
+
+```{r}
+coins <- c("heads","tails")
+
+set.seed(2)
+
+flips <- sample(coins,
+                size = 50,
+                prob = c(0.5,0.5),
+                replace=TRUE)
+```
+
