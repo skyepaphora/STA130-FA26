@@ -12,10 +12,13 @@ library(tidyverse)
 
 ```{r}
 # Read in the class data (first, save it into the spreadsheet)
-coinflips <- read_csv("class_coin_flips_L0101.csv")
+coinflips <- read_csv("Lecture_k_lec0101_coin.csv")
 # Backup data
 # coinflips <- read_csv("backup_fair_coin_flips.csv")
 glimpse(coinflips)
+
+coinflips <- coinflips |> 
+  rename(number_of_heads=times)
 
 # Check if any values are outside of [0,10]
 coinflips |> filter(number_of_heads < 0 | number_of_heads > 10)
@@ -43,7 +46,6 @@ coinflips |>
   xlim(0,1) +
   geom_point(aes(x=observed_proportion_red, y=0), color="blue", shape=4, size=4, stroke=2)
 ```
-
 
 # Code from class slides
 
@@ -96,7 +98,6 @@ base_plot <- ggplot(sim, aes(x = p_sim)) +
   theme_classic(base_size = 16)
 ```
 
-
 ## Where does our observed statistic fall?
 
 ```{r}
@@ -120,6 +121,7 @@ base_plot +
     size = 4
   )
 ```
+
 ## Which simulated statistics are at least as extreme?
 
 ```{r}
@@ -155,16 +157,13 @@ base_plot +
 
 ## Calculating the p-value
 
-
-
 ```{r}
 #| echo: false
 
 sum(sim$extreme) / num_trials
 ```
 
-
-## General plot 
+## General plot
 
 ```{r}
 #| echo: false
@@ -262,5 +261,3 @@ sum(sim$extreme)/num_trials
 # 
 # By subtracting a very small number (1e-10) from the observed distance, we ensure that these practically identical distances are treated as equally extreme.
 ```
-
-
