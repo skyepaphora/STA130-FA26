@@ -12,7 +12,7 @@ library(tidyverse)
 
 ```{r}
 # Read in the class data (first, save it into the spreadsheet)
-coinflips <- read_csv("Lecture_k_lec0101_coin.csv")
+coinflips <- read_csv("Lecture_k_lec0102_coins.csv")
 # Backup data
 # coinflips <- read_csv("backup_fair_coin_flips.csv")
 glimpse(coinflips)
@@ -38,7 +38,7 @@ coinflips |>
 ```{r}
 
 # Adding our observed proportion of heads (from Spinning Wheel of Destiny) to the plot
-observed_proportion_red <- 4/10 # Replace this value with what we get in class
+observed_proportion_red <- 5/10 # Replace this value with what we get in class
 coinflips |>
   ggplot(aes(x=prop_heads)) +
   geom_histogram(binwidth=0.1, color="black", fill="gray") +
@@ -57,7 +57,7 @@ coins <- c("heads","tails")
 set.seed(2)
 
 flips <- sample(coins,
-                size = 50,
+                size = 10,
                 prob = c(0.5,0.5),
                 replace=TRUE)
 ```
@@ -242,11 +242,14 @@ ggplot(sampling_dist, aes(x = x, y = density)) +
 
 ```{r}
 
+P0 = 0.5
+p_hat = 0.9 # 9 reds and 1 white
+
 sim <- tibble(
   p_sim = simulated_proportion_heads)
 
 sim <- sim |> 
-  mutate(extreme2 = abs(p_sim - p0) >= abs(p_hat - p0)- 1e-10) 
+  mutate(extreme = abs(p_sim - p0) >= abs(p_hat - p0)- 1e-10) 
 
 sum(sim$extreme)/num_trials
 
